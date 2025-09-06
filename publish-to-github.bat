@@ -20,11 +20,10 @@ echo    - 不要初始化 README、.gitignore 或 license
 echo.
 echo 2. 复制以下命令到终端执行：
 echo.
-echo    git remote add origin https://github.com/YOUR-USERNAME/wish-pool.git
+echo    git remote add origin https://github.com/icyhy/wish-pool.git
 echo    git branch -M main  
 echo    git push -u origin main
 echo.
-echo ⚠️  请将 YOUR-USERNAME 替换为您的 GitHub 用户名
 echo.
 echo ================================================
 echo 📊 项目统计：
