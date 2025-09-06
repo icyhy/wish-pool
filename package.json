@@ -1,7 +1,28 @@
 {
   "name": "wish-pool",
   "version": "0.1.0",
-  "private": true,
+  "description": "一个基于 Next.js + Supabase 的现代化社交平台，用户可以发布、管理和互动许愿内容",
+  "author": "Wish Pool Team",
+  "license": "MIT",
+  "keywords": [
+    "nextjs",
+    "supabase",
+    "typescript",
+    "social",
+    "wish",
+    "platform",
+    "tailwindcss",
+    "prisma"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/wish-pool.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/wish-pool/issues"
+  },
+  "homepage": "https://github.com/your-username/wish-pool#readme",
+  "private": false,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
