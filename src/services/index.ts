@@ -1,0 +1,5 @@
+export { WishService } from './wish.service'
+export { ReactionService } from './reaction.service'
+export { CommentService } from './comment.service'
+export { TagService } from './tag.service'
+export { HeatService } from './heat.service'

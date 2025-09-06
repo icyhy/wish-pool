@@ -1,0 +1,144 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 用户资料表
+model Profile {
+  id         String   @id @default(uuid()) @db.Uuid
+  username   String   @unique
+  email      String   @unique
+  avatar_url String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // 关联关系
+  wishes    Wish[]
+  comments  Comment[]
+  reactions Reaction[]
+
+  @@map("profiles")
+}
+
+// 许愿表
+model Wish {
+  id         String     @id @default(uuid()) @db.Uuid
+  user_id    String     @db.Uuid
+  title      String
+  content    String
+  deadline   DateTime
+  visibility Visibility @default(PUBLIC)
+  status     WishStatus @default(ACTIVE)
+  created_at DateTime   @default(now())
+  updated_at DateTime   @updatedAt
+
+  // 关联关系
+  user           Profile        @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  wish_tags      WishTag[]
+  comments       Comment[]
+  reactions      Reaction[]
+  heat_snapshots HeatSnapshot[]
+
+  @@map("wishes")
+}
+
+// 标签表
+model Tag {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String   @unique
+  slug       String   @unique
+  color      String
+  created_at DateTime @default(now())
+
+  // 关联关系
+  wish_tags WishTag[]
+
+  @@map("tags")
+}
+
+// 许愿标签关联表
+model WishTag {
+  wish_id String @db.Uuid
+  tag_id  String @db.Uuid
+
+  // 关联关系
+  wish Wish @relation(fields: [wish_id], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tag_id], references: [id], onDelete: Cascade)
+
+  @@id([wish_id, tag_id])
+  @@map("wish_tags")
+}
+
+// 评论表
+model Comment {
+  id        String   @id @default(uuid()) @db.Uuid
+  wish_id   String   @db.Uuid
+  user_id   String   @db.Uuid
+  content   String
+  parent_id String?  @db.Uuid
+  created_at DateTime @default(now())
+
+  // 关联关系
+  wish    Wish      @relation(fields: [wish_id], references: [id], onDelete: Cascade)
+  user    Profile   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  parent  Comment?  @relation("CommentReplies", fields: [parent_id], references: [id], onDelete: Cascade)
+  replies Comment[] @relation("CommentReplies")
+
+  @@map("comments")
+}
+
+// 用户反应表（点赞、收藏等）
+model Reaction {
+  id         String       @id @default(uuid()) @db.Uuid
+  wish_id    String       @db.Uuid
+  user_id    String       @db.Uuid
+  type       ReactionType
+  created_at DateTime     @default(now())
+
+  // 关联关系
+  wish Wish    @relation(fields: [wish_id], references: [id], onDelete: Cascade)
+  user Profile @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  // 用户对每个许愿的每种反应类型只能有一个
+  @@unique([wish_id, user_id, type])
+  @@map("reactions")
+}
+
+// 热度快照表
+model HeatSnapshot {
+  id          String   @id @default(uuid()) @db.Uuid
+  wish_id     String   @db.Uuid
+  score       Float
+  captured_at DateTime @default(now())
+
+  // 关联关系
+  wish Wish @relation(fields: [wish_id], references: [id], onDelete: Cascade)
+
+  @@map("heat_snapshots")
+}
+
+// 枚举类型
+enum Visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum WishStatus {
+  ACTIVE
+  REALIZED
+  ABANDONED
+  EXPIRED
+}
+
+enum ReactionType {
+  LIKE
+  FAVORITE
+  FOLLOW
+}
